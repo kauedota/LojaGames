@@ -115,27 +115,28 @@ Permite cadastrar **categorias** e **produtos**, realizar operações de **CRUD*
 
 
 
-​	git clone https://github.com/kauedota/LojaGames.git
+​	  git clone https://github.com/kauedota/LojaGames.git
 
 
 
 2. Configure o banco de dados MySQL no `application.properties`:
 
    
-
+```json
    spring.datasource.url=jdbc:mysql://localhost:3306/db_lojagames
    spring.datasource.username=root
    spring.datasource.password=suasenha
    spring.jpa.hibernate.ddl-auto=update
+```
 
    
 
 3. Rode o projeto:
 
    
-
+```json
    mvn spring-boot:run
-
+```
 
 
 4. Teste os endpoints no **Insomnia/Postman**.
