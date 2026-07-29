@@ -1,11 +1,16 @@
 package com.generation.lojagames.controller;
 
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.generation.lojagames.model.Produto;
 import com.generation.lojagames.repository.ProdutoRepository;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/produto")
@@ -15,60 +20,91 @@ public class ProdutoController {
     @Autowired
     private ProdutoRepository produtoRepository;
 
-    // READ - listar todos
+    /**
+     * Lista todos os produtos
+     */
     @GetMapping
-    public List<Produto> listarTodos() {
-        return produtoRepository.findAll();
+    public ResponseEntity<List<Produto>> listarTodos() {
+        return ResponseEntity.ok(produtoRepository.findAll());
     }
 
-    // CREATE - adicionar novo
+    /**
+     * Cria um novo produto
+     */
     @PostMapping
-    public Produto criar(@RequestBody Produto produto) {
-        return produtoRepository.save(produto);
+    public ResponseEntity<Produto> criar(@Valid @RequestBody Produto produto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(produtoRepository.save(produto));
     }
-    
-    // CREATE - adicionar lista de produtos
+
+    /**
+     * Cria múltiplos produtos
+     */
     @PostMapping("/lista")
-    public List<Produto> cadastrarLista(@RequestBody List<Produto> produtos) {
-        return produtoRepository.saveAll(produtos);
+    public ResponseEntity<List<Produto>> cadastrarLista(@Valid @RequestBody List<Produto> produtos) {
+        if (produtos.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(produtoRepository.saveAll(produtos));
     }
 
-
-    // READ - buscar por ID
+    /**
+     * Busca um produto por ID
+     */
     @GetMapping("/{id}")
-    public Produto buscarPorId(@PathVariable Long id) {
-        return produtoRepository.findById(id).orElse(null);
+    public ResponseEntity<Produto> buscarPorId(@PathVariable Long id) {
+        return produtoRepository.findById(id)
+                .map(resposta -> ResponseEntity.ok(resposta))
+                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
-    
+
+    /**
+     * Lista produtos ordenados pelo menor preço
+     */
     @GetMapping("/menor-preco")
-    public List<Produto> listarPorMenorPreco() {
-        // Chama o método do repository que ordena pelo menor preço
-        return produtoRepository.findAllByOrderByPrecoAsc();
+    public ResponseEntity<List<Produto>> listarPorMenorPreco() {
+        return ResponseEntity.ok(produtoRepository.findAllByOrderByPrecoAsc());
     }
 
+    /**
+     * Lista produtos ordenados pelo maior preço
+     */
     @GetMapping("/maior-preco")
-    public List<Produto> listarPorMaiorPreco() {
-        // Chama o método do repository que ordena pelo maior preço
-        return produtoRepository.findAllByOrderByPrecoDesc();
+    public ResponseEntity<List<Produto>> listarPorMaiorPreco() {
+        return ResponseEntity.ok(produtoRepository.findAllByOrderByPrecoDesc());
     }
 
-    // UPDATE - atualizar existente
+    /**
+     * Atualiza um produto existente
+     */
     @PutMapping("/{id}")
-    public Produto atualizar(@PathVariable Long id, @RequestBody Produto produto) {
+    public ResponseEntity<Produto> atualizar(@PathVariable Long id, @Valid @RequestBody Produto produto) {
+        if (!produtoRepository.existsById(id)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
         produto.setId(id);
-        return produtoRepository.save(produto);
+        return ResponseEntity.ok(produtoRepository.save(produto));
     }
 
-    // DELETE - remover por ID
+    /**
+     * Remove um produto por ID
+     */
     @DeleteMapping("/{id}")
-    public void deletar(@PathVariable Long id) {
+    public ResponseEntity<Void> deletar(@PathVariable Long id) {
+        if (!produtoRepository.existsById(id)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
         produtoRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 
-    // DELETE ALL - remover todos
+    /**
+     * Remove todos os produtos (cuidado em produção!)
+     */
     @DeleteMapping
-    public void deletarTodos() {
+    public ResponseEntity<Void> deletarTodos() {
         produtoRepository.deleteAll();
+        return ResponseEntity.noContent().build();
     }
-
 }
